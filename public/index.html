@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NileRide — Juba's Ride Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d0d; --card:#161616; --card2:#1e1e1e;
+  --green:#00c853; --green2:#00a846; --greenbg:rgba(0,200,83,.1);
+  --border:#2a2a2a; --border2:#333;
+  --text:#f0f0f0; --muted:#888; --muted2:#555;
+  --white:#fff; --red:#ff4d4d; --gold:#ffd600;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.show{display:flex;flex-direction:column;}
+
+/* ════════════ AUTH SCREEN ════════════ */
+#authScreen{align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,200,83,.15), transparent);}
+.auth-card{width:100%;max-width:420px;}
+.auth-logo{text-align:center;margin-bottom:36px;}
+.logo-ic{width:64px;height:64px;background:var(--green);border-radius:20px;display:inline-flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:12px;box-shadow:0 0 40px rgba(0,200,83,.4);}
+.logo-name{font-size:1.8rem;font-weight:900;color:var(--white);letter-spacing:-.03em;}
+.logo-name span{color:var(--green);}
+.logo-sub{font-size:.82rem;color:var(--muted);margin-top:4px;}
+
+/* Tabs */
+.tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:24px;border:1px solid var(--border);}
+.tab{flex:1;text-align:center;padding:10px;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s;border:none;background:none;font-family:'Inter',sans-serif;}
+.tab.active{background:var(--green);color:#000;font-weight:700;}
+
+/* Form */
+.form{display:none;}
+.form.show{display:block;}
+.form-title{font-size:1.2rem;font-weight:800;color:var(--white);margin-bottom:4px;}
+.form-sub{font-size:.82rem;color:var(--muted);margin-bottom:24px;}
+.field{margin-bottom:14px;}
+.field label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px;}
+.inp-wrap{position:relative;}
+.inp-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:.95rem;pointer-events:none;color:var(--muted);}
+.inp{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:13px 14px 13px 40px;font-family:'Inter',sans-serif;font-size:.9rem;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;}
+.inp:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,200,83,.12);}
+.inp::placeholder{color:var(--muted2);}
+.inp.err{border-color:var(--red);}
+.inp-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pw-eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:var(--muted);padding:0;}
+.divider-text{text-align:center;font-size:.75rem;color:var(--muted2);margin:12px 0;display:flex;align-items:center;gap:10px;}
+.divider-text::before,.divider-text::after{content:'';flex:1;height:1px;background:var(--border);}
+.or-note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:4px;}
+
+/* Buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;font-family:'Inter',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;border:none;transition:all .2s;letter-spacing:-.01em;}
+.btn-green{background:var(--green);color:#000;}
+.btn-green:hover{background:var(--green2);}
+.btn-green:disabled{opacity:.5;cursor:not-allowed;}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:var(--green);color:var(--green);}
+.btn-sm{width:auto;padding:9px 18px;font-size:.82rem;}
+.spinner2{width:18px;height:18px;border:2.5px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;animation:spin .7s linear infinite;display:none;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.btn.loading .spinner2{display:block;}
+.btn.loading .btn-lbl{display:none;}
+
+.err-box{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.25);border-radius:10px;padding:11px 14px;font-size:.82rem;color:var(--red);margin-top:10px;display:none;}
+.err-box.show{display:block;}
+
+/* ════════════ APP SCREEN ════════════ */
+#appScreen{background:var(--bg);}
+
+/* Header */
+.app-header{background:var(--card);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.hdr-logo{display:flex;align-items:center;gap:8px;font-size:1.1rem;font-weight:800;color:var(--white);}
+.hdr-logo-ic{width:32px;height:32px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.hdr-logo span{color:var(--green);}
+.hdr-nav{display:flex;gap:2px;}
+.hdr-btn{background:none;border:none;padding:8px 14px;border-radius:9px;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.hdr-btn:hover{color:var(--white);background:var(--card2);}
+.hdr-btn.active{color:var(--green);background:var(--greenbg);}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.hdr-name{font-size:.82rem;color:var(--muted);display:none;}
+.hdr-av{width:34px;height:34px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#000;cursor:pointer;flex-shrink:0;}
+
+/* Views */
+.view{display:none;padding:24px 20px;max-width:960px;margin:0 auto;width:100%;}
+.view.show{display:block;}
+
+/* ── BOOK VIEW ── */
+.book-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
+.view-title{font-size:1.4rem;font-weight:800;color:var(--white);margin-bottom:4px;}
+.view-sub{font-size:.85rem;color:var(--muted);margin-bottom:24px;}
+
+/* Vehicle cards */
+.vehicles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.vehicle{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.vehicle:hover{border-color:var(--green);background:var(--greenbg);}
+.vehicle.active{border-color:var(--green);background:var(--greenbg);}
+.vehicle.active::after{content:'✓';position:absolute;top:7px;right:9px;font-size:.65rem;color:var(--green);font-weight:800;}
+.v-emoji{font-size:1.8rem;margin-bottom:6px;}
+.v-name{font-size:.75rem;font-weight:700;color:var(--text);}
+.v-price{font-size:.7rem;color:var(--green);margin-top:2px;}
+
+/* Fare bar */
+.fare-bar{background:linear-gradient(135deg,#00c853,#00a846);border-radius:14px;padding:16px 20px;margin-bottom:18px;display:none;align-items:center;justify-content:space-between;}
+.fare-bar.show{display:flex;}
+.fare-lbl{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.6);margin-bottom:2px;}
+.fare-val{font-size:1.6rem;font-weight:900;color:#000;}
+.fare-note{font-size:.72rem;color:rgba(0,0,0,.6);}
+.fare-icon{font-size:2.5rem;opacity:.25;}
+
+/* Book panel */
+.book-panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;position:sticky;top:80px;}
+.panel-title{font-size:.95rem;font-weight:800;color:var(--white);margin-bottom:2px;}
+.panel-sub{font-size:.75rem;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:6px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;display:inline-block;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+.pay-opts{display:flex;gap:8px;margin-bottom:16px;}
+.popt{flex:1;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;padding:9px 6px;text-align:center;cursor:pointer;font-size:.7rem;font-weight:700;color:var(--muted);transition:all .2s;}
+.popt span{display:block;font-size:1rem;margin-bottom:2px;}
+.popt.active{border-color:var(--green);background:var(--greenbg);color:var(--green);}
+
+.summary-box{background:var(--card2);border-radius:12px;padding:14px;margin-bottom:14px;font-size:.8rem;}
+.summ-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);}
+.summ-row:last-child{border-bottom:none;}
+.summ-lbl{color:var(--muted);}
+.summ-val{font-weight:600;color:var(--text);text-align:right;max-width:60%;}
+.summ-val.green{color:var(--green);font-size:.9rem;font-weight:800;}
+
+/* ── RIDES VIEW ── */
+.track-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;gap:10px;margin-bottom:20px;}
+.track-inp{flex:1;background:var(--card2);border:1.5px solid var(--border);border-radius:9px;padding:11px 14px;font-family:'Inter',sans-serif;font-size:.85rem;color:var(--text);outline:none;text-transform:uppercase;transition:border-color .2s;}
+.track-inp:focus{border-color:var(--green);}
+.track-result{background:var(--greenbg);border:1px solid rgba(0,200,83,.2);border-radius:12px;padding:16px 18px;margin-bottom:18px;font-size:.85rem;display:none;}
+.track-result.show{display:block;}
+
+.rides-filter{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.rfbtn{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:7px 14px;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;}
+.rfbtn:hover,.rfbtn.active{border-color:var(--green);color:var(--green);background:var(--greenbg);}
+
+.rides-list{display:flex;flex-direction:column;gap:10px;}
+.ride-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:16px;transition:border-color .2s;}
+.ride-card:hover{border-color:var(--border2);}
+.rc-ic{width:48px;height:48px;border-radius:12px;background:var(--greenbg);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.rc-body{flex:1;min-width:0;}
+.rc-ref{font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
+.rc-route{font-size:.92rem;font-weight:700;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px;}
+.rc-meta{font-size:.75rem;color:var(--muted);}
+.rc-right{text-align:right;flex-shrink:0;}
+.rc-fare{font-size:1rem;font-weight:800;color:var(--green);}
+.rc-date{font-size:.7rem;color:var(--muted);margin-top:2px;}
+.sbadge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:4px;}
+.st-pending{background:rgba(255,214,0,.12);color:var(--gold);}
+.st-assigned{background:rgba(59,130,246,.12);color:#60a5fa;}
+.st-completed{background:rgba(0,200,83,.12);color:var(--green);}
+.st-cancelled{background:rgba(255,77,77,.12);color:var(--red);}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-ic{font-size:3rem;margin-bottom:10px;}
+.empty-title{font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:4px;}
+
+/* ── PROFILE VIEW ── */
+.profile-grid{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start;}
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 24px;text-align:center;}
+.prof-av{width:72px;height:72px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#000;margin:0 auto 12px;}
+.prof-name{font-size:1.1rem;font-weight:800;color:var(--white);margin-bottom:3px;}
+.prof-contact{font-size:.8rem;color:var(--muted);margin-bottom:18px;}
+.prof-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.pstat{background:var(--card2);border-radius:10px;padding:12px;}
+.pstat-n{font-size:1.3rem;font-weight:800;color:var(--green);}
+.pstat-l{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+
+.profile-forms{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;}
+.pf-section{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.pf-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.pf-title{font-size:.85rem;font-weight:800;color:var(--white);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.save-ok{font-size:.78rem;color:var(--green);margin-top:8px;display:none;}
+.save-ok.show{display:block;}
+.save-err{font-size:.78rem;color:var(--red);margin-top:8px;display:none;}
+.save-err.show{display:block;}
+.btn-save{background:var(--green);color:#000;border:none;border-radius:10px;padding:11px 22px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:background .2s;width:auto;}
+.btn-save:hover{background:var(--green2);}
+
+/* ── SUCCESS MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:36px 32px;max-width:420px;width:100%;animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-ic{font-size:3rem;text-align:center;margin-bottom:12px;}
+.modal-title{font-size:1.3rem;font-weight:800;color:var(--white);text-align:center;margin-bottom:6px;}
+.modal-sub{font-size:.85rem;color:var(--muted);text-align:center;margin-bottom:20px;}
+.ref-box{background:var(--greenbg);border:1.5px solid rgba(0,200,83,.3);border-radius:14px;padding:18px;text-align:center;margin-bottom:18px;}
+.ref-lbl{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:4px;}
+.ref-val{font-size:1.8rem;font-weight:900;color:var(--white);letter-spacing:.06em;}
+.modal-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;}
+.mrow{display:flex;justify-content:space-between;font-size:.82rem;padding:6px 0;border-bottom:1px solid var(--border);}
+.mrow:last-child{border-bottom:none;}
+.mrow-l{color:var(--muted);}
+.mrow-v{font-weight:700;color:var(--text);}
+.mrow-v.green{color:var(--green);}
+.modal-btns{display:flex;gap:10px;}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);padding:8px 0 env(safe-area-inset-bottom);z-index:100;}
+.bn-row{display:flex;}
+.bn-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-size:.62rem;font-weight:600;color:var(--muted);padding:8px 4px;transition:color .2s;}
+.bn-btn.active{color:var(--green);}
+.bn-ic{font-size:1.2rem;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .hdr-nav{display:none;}
+  .hdr-name{display:none;}
+  .bottom-nav{display:block;}
+  .view{padding:20px 14px 90px;}
+  .book-grid{grid-template-columns:1fr;}
+  .book-panel{position:static;}
+  .profile-grid{grid-template-columns:1fr;}
+  .inp-row{grid-template-columns:1fr;}
+  .vehicles{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ AUTH SCREEN ══════════ -->
+<div id="authScreen" class="screen show">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-ic">🚗</div>
+      <div class="logo-name">Nile<span>Ride</span></div>
+      <div class="logo-sub">Juba's ride platform — boda-boda, sedan & SUV</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLogin"    onclick="switchAuth('login')">Log In</button>
+      <button class="tab"        id="tabRegister" onclick="switchAuth('register')">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="form show" id="loginForm">
+      <div class="form-title">Welcome back</div>
+      <div class="form-sub">Enter your phone number or email</div>
+      <div class="field">
+        <label>Phone or Email</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">📱</span>
+          <input class="inp" id="li_id" type="text" placeholder="+211 920 000 000 or email@example.com" autocomplete="username">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">🔒</span>
+          <input class="inp" id="li_pw" type="password" placeholder="Your password" autocomplete="current-password">
+          <button class="pw-eye" onclick="eye('li_pw',this)">👁</button>
+        </div>
+      </div>
+      <button class="btn btn-green" id="loginBtn" onclick="doLogin()">
+        <div class="spinner2"></div>
+        <span class="btn-lbl">Log In →</span>
+      </button>
+      <div class="err-box" id="loginErr"></div>
+      <div class="or-note" style="margin-top:16px;">
+        No account? <a href="#" onclick="switchAuth('register')" style="color:var(--green);font-weight:700;text-decoration:none;">Sign up free</a>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="form" id="registerForm">
+      <div class="form-title">Create your account</div>
+      <div class="form-sub">Phone <strong>or</strong> email — just one is enough</div>
+      <div class="field">
+        <label>Full Name</label>
+        <div class="inp-wrap">
+          <span class="inp-icon">👤</span>
+          <input class="inp" id="rg_name" type="text" placeholder="Your full name" autocomplete="name">
+        </div>
+      </div>
+      <div class="field">
+        <label>Phone Number <small style="color:var(--muted2);font-weight:400;text-transform:none;">(optional if you use email)</small></label>
+        <div class="inp-wrap">
+          <span class="inp-icon">📱</span>
+          <input class="inp" id="rg_phone" type="tel" placeholder="+211 920 000 000" autocomplete="tel">
+        </div>
+      </div>
+      <div class="field">
+        <label>Email Address <small style="color:var(--muted2);font-weight:400;text-transform:none;">(optional if you use phone)</small></label>
+        <div class="inp-wrap">
+          <span class="inp-icon">✉️</span>
+          <input class="inp" id="rg_email" type="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="inp-row">
+        <div class="field">
+          <label>Password</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">🔒</span>
+            <input class="inp" id="rg_pw" type="password" placeholder="Min 6 characters" autocomplete="new-password">
+            <button class="pw-eye" onclick="eye('rg_pw',this)">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirm Password</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">🔒</span>
+            <input class="inp" id="rg_pw2" type="password" placeholder="Repeat password" autocomplete="new-password">
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-green" id="registerBtn" onclick="doRegister()">
+        <div class="spinner2"></div>
+        <span class="btn-lbl">Create Account →</span>
+      </button>
+      <div class="err-box" id="registerErr"></div>
+      <div class="or-note" style="margin-top:16px;">
+        Already registered? <a href="#" onclick="switchAuth('login')" style="color:var(--green);font-weight:700;text-decoration:none;">Log in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP SCREEN ══════════ -->
+<div id="appScreen" class="screen">
+  <header class="app-header">
+    <div class="hdr-logo">
+      <div class="hdr-logo-ic">🚗</div>
+      Nile<span>Ride</span>
+    </div>
+    <nav class="hdr-nav">
+      <button class="hdr-btn active" id="hb-book"    onclick="goView('book')">🚗 Book</button>
+      <button class="hdr-btn"        id="hb-rides"   onclick="goView('rides')">📋 My Rides</button>
+      <button class="hdr-btn"        id="hb-profile" onclick="goView('profile')">👤 Profile</button>
+    </nav>
+    <div class="hdr-right">
+      <span class="hdr-name" id="hdrName"></span>
+      <div class="hdr-av" id="hdrAv" onclick="goView('profile')">?</div>
+      <button class="btn btn-outline btn-sm" onclick="logout()" style="padding:8px 14px;font-size:.78rem;border-radius:8px;">Out</button>
+    </div>
+  </header>
+
+  <!-- BOOK VIEW -->
+  <div class="view show" id="view-book">
+    <div class="book-grid">
+      <div>
+        <div class="view-title">Where to?</div>
+        <div class="view-sub">Book in seconds, ride in minutes</div>
+
+        <!-- Fare preview -->
+        <div class="fare-bar" id="fareBar">
+          <div>
+            <div class="fare-lbl">Estimated Fare</div>
+            <div class="fare-val" id="fareVal">—</div>
+            <div class="fare-note" id="fareNote">—</div>
+          </div>
+          <div class="fare-icon" id="fareIc">🚗</div>
+        </div>
+
+        <!-- Vehicles -->
+        <div class="vehicles">
+          <div class="vehicle active" data-type="boda-boda" onclick="selV(this)">
+            <div class="v-emoji">🏍️</div>
+            <div class="v-name">Boda-Boda</div>
+            <div class="v-price">From SSP 200</div>
+          </div>
+          <div class="vehicle" data-type="sedan" onclick="selV(this)">
+            <div class="v-emoji">🚗</div>
+            <div class="v-name">Sedan</div>
+            <div class="v-price">From SSP 500</div>
+          </div>
+          <div class="vehicle" data-type="suv" onclick="selV(this)">
+            <div class="v-emoji">🚙</div>
+            <div class="v-name">SUV</div>
+            <div class="v-price">From SSP 900</div>
+          </div>
+        </div>
+
+        <!-- Pickup -->
+        <div class="field">
+          <label>📍 Pickup Location</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">📍</span>
+            <input list="jlocs" class="inp" id="pickup" placeholder="e.g. Konyo Konyo Market" oninput="schedFare()">
+          </div>
+        </div>
+        <datalist id="jlocs">
+          <option value="Konyo Konyo Market"><option value="Juba Town Centre (CBD)">
+          <option value="Gudele Block 3"><option value="Gudele Block 6">
+          <option value="Munuki Residential"><option value="Hai Malakal">
+          <option value="Jebel Market"><option value="Lologo">
+          <option value="Atlabara"><option value="Rock City Mall">
+          <option value="Juba Teaching Hospital"><option value="University of Juba">
+          <option value="Juba International Airport"><option value="Ministries Area">
+          <option value="Malakia"><option value="Custom House">
+          <option value="Nimra Talata"><option value="Tong Ping">
+          <option value="Hai Referendum"><option value="Gumbo">
+          <option value="Rajaf"><option value="Kator">
+        </datalist>
+
+        <!-- Destination -->
+        <div class="field">
+          <label>🏁 Destination</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">🏁</span>
+            <input list="jlocs" class="inp" id="dest" placeholder="Where are you going?" oninput="schedFare()">
+          </div>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="inp-row">
+          <div class="field">
+            <label>📅 Date</label>
+            <div class="inp-wrap">
+              <span class="inp-icon">📅</span>
+              <input type="date" class="inp" id="rdate">
+            </div>
+          </div>
+          <div class="field">
+            <label>⏰ Time</label>
+            <div class="inp-wrap">
+              <span class="inp-icon">⏰</span>
+              <input type="time" class="inp" id="rtime">
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="field">
+          <label>💬 Notes (optional)</label>
+          <div class="inp-wrap">
+            <span class="inp-icon">💬</span>
+            <input type="text" class="inp" id="notes" placeholder="e.g. Call on arrival, heavy luggage…">
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="book-panel">
+        <div class="panel-title">Confirm Booking</div>
+        <div class="panel-sub"><span class="live-dot"></span> <span id="waitMsg">Avg 4–7 min pickup in CBD</span></div>
+
+        <div class="err-box" id="bookErr"></div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label>💳 Payment</label>
+          <div class="pay-opts">
+            <div class="popt active" onclick="selPay(this)"><span>💵</span>Cash</div>
+            <div class="popt" onclick="selPay(this)"><span>📲</span>MTN MoMo</div>
+            <div class="popt" onclick="selPay(this)"><span>📲</span>Airtel</div>
+          </div>
+        </div>
+
+        <div class="summary-box" id="summaryBox">
+          <div style="font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Summary</div>
+          <div id="summaryRows" style="color:var(--muted);font-size:.8rem;font-style:italic;">Fill in your route to see a summary</div>
+        </div>
+
+        <button class="btn btn-green" id="bookBtn" onclick="submitBook()">
+          <div class="spinner2"></div>
+          <span class="btn-lbl">🚗 Book This Ride</span>
+        </button>
+        <div style="text-align:center;font-size:.7rem;color:var(--muted);margin-top:8px;">Booking as <strong id="bookingAs">—</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIDES VIEW -->
+  <div class="view" id="view-rides">
+    <div class="view-title">My Rides</div>
+    <div class="view-sub" style="margin-bottom:18px;">All your bookings in one place</div>
+
+    <div class="track-box">
+      <input class="track-inp" id="trackInp" placeholder="Track a ride — enter ref e.g. NR-ABC123" maxlength="9">
+      <button class="btn btn-outline btn-sm" onclick="trackRide()">Track →</button>
+    </div>
+    <div class="track-result" id="trackResult"></div>
+
+    <div class="rides-filter">
+      <button class="rfbtn active" onclick="filterRides('all',this)">All</button>
+      <button class="rfbtn" onclick="filterRides('pending',this)">Pending</button>
+      <button class="rfbtn" onclick="filterRides('assigned',this)">Assigned</button>
+      <button class="rfbtn" onclick="filterRides('completed',this)">Completed</button>
+    </div>
+    <div class="rides-list" id="ridesList">
+      <div class="empty"><div class="empty-ic">⏳</div><div class="empty-title">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- PROFILE VIEW -->
+  <div class="view" id="view-profile">
+    <div class="view-title" style="margin-bottom:20px;">My Profile</div>
+    <div class="profile-grid">
+      <div class="profile-card">
+        <div class="prof-av" id="profAv">?</div>
+        <div class="prof-name" id="profName">—</div>
+        <div class="prof-contact" id="profContact">—</div>
+        <div class="prof-stats">
+          <div class="pstat"><div class="pstat-n" id="profRides">0</div><div class="pstat-l">Total Rides</div></div>
+          <div class="pstat"><div class="pstat-n" id="profSince">—</div><div class="pstat-l">Member</div></div>
+        </div>
+        <button class="btn btn-outline" onclick="logout()" style="font-size:.82rem;padding:10px;">Log Out</button>
+      </div>
+      <div class="profile-forms">
+        <div class="pf-section">
+          <div class="pf-title">✏️ Edit Profile</div>
+          <div class="field"><label>Name</label><div class="inp-wrap"><span class="inp-icon">👤</span><input class="inp" id="pf_name" type="text" placeholder="Your name"></div></div>
+          <div class="field"><label>Email</label><div class="inp-wrap"><span class="inp-icon">✉️</span><input class="inp" id="pf_email" type="email" placeholder="your@email.com"></div></div>
+          <button class="btn-save" onclick="saveProfile()">Save Changes</button>
+          <div class="save-ok" id="pfOk">✓ Saved</div>
+          <div class="save-err" id="pfErr"></div>
+        </div>
+        <div class="pf-section">
+          <div class="pf-title">🔒 Change Password</div>
+          <div class="field"><label>Current Password</label><div class="inp-wrap"><span class="inp-icon">🔒</span><input class="inp" id="pf_oldpw" type="password" placeholder="Current password"></div></div>
+          <div class="field"><label>New Password</label><div class="inp-wrap"><span class="inp-icon">🔑</span><input class="inp" id="pf_newpw" type="password" placeholder="New password (min 6)"></div></div>
+          <button class="btn-save" onclick="savePw()">Update Password</button>
+          <div class="save-ok" id="pwOk">✓ Password updated</div>
+          <div class="save-err" id="pwErr"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="bn-row">
+      <button class="bn-btn active" id="bn-book"    onclick="goView('book')"><span class="bn-ic">🚗</span>Book</button>
+      <button class="bn-btn"        id="bn-rides"   onclick="goView('rides')"><span class="bn-ic">📋</span>Rides</button>
+      <button class="bn-btn"        id="bn-profile" onclick="goView('profile')"><span class="bn-ic">👤</span>Profile</button>
+    </div>
+  </nav>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-ic">🎉</div>
+    <div class="modal-title">Ride Booked!</div>
+    <div class="modal-sub">A driver will be assigned shortly. Save your reference number.</div>
+    <div class="ref-box">
+      <div class="ref-lbl">Ride Reference</div>
+      <div class="ref-val" id="modalRef">—</div>
+    </div>
+    <div class="modal-rows" id="modalRows"></div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeModal()" style="flex:1;">Close</button>
+      <button class="btn btn-green"   onclick="goRides()"    style="flex:1;">View Rides →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let token = localStorage.getItem('nrt') || '';
+let me    = JSON.parse(localStorage.getItem('nrm') || 'null');
+let selVehicle = 'boda-boda';
+let selPayment = 'Cash (SSP)';
+let fareTimer  = null;
+let allRides   = [];
+
+// ── INIT ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Date/time defaults
+  const di = document.getElementById('rdate');
+  const ti = document.getElementById('rtime');
+  if (di) { const t = new Date(); di.value = t.toISOString().split('T')[0]; di.min = di.value; }
+  if (ti) { const n = new Date(); ti.value = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`; }
+
+  if (token && me) showApp();
+  else             showAuth();
+
+  // Enter key
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (document.getElementById('loginForm').classList.contains('show'))    doLogin();
+    else if (document.getElementById('registerForm').classList.contains('show')) doRegister();
+  });
+
+  // Close modal on backdrop
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal')) closeModal();
+  });
+});
+
+// ── SCREEN MANAGEMENT ─────────────────────────────────────────
+function showAuth() {
+  document.getElementById('authScreen').classList.add('show');
+  document.getElementById('appScreen').classList.remove('show');
+}
+function showApp() {
+  document.getElementById('authScreen').classList.remove('show');
+  document.getElementById('appScreen').classList.add('show');
+  updateHeader();
+  goView('book');
+}
+function updateHeader() {
+  if (!me) return;
+  const init = (me.name||'?')[0].toUpperCase();
+  document.getElementById('hdrAv').textContent = init;
+  document.getElementById('hdrName').textContent = me.name.split(' ')[0];
+  document.getElementById('bookingAs').textContent = me.name;
+}
+function goView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('show'));
+  document.getElementById('view-' + name).classList.add('show');
+  ['book','rides','profile'].forEach(n => {
+    const hb = document.getElementById('hb-' + n);
+    const bn = document.getElementById('bn-' + n);
+    if (hb) hb.classList.toggle('active', n === name);
+    if (bn) bn.classList.toggle('active', n === name);
+  });
+  if (name === 'rides')   loadRides();
+  if (name === 'profile') loadProfile();
+}
+
+// ── AUTH TABS ─────────────────────────────────────────────────
+function switchAuth(tab) {
+  document.getElementById('tabLogin').classList.toggle('active',    tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('loginForm').classList.toggle('show',    tab === 'login');
+  document.getElementById('registerForm').classList.toggle('show', tab === 'register');
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('registerErr').classList.remove('show');
+}
+function eye(id, btn) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? '👁' : '🙈';
+}
+
+// ── HTTP HELPERS ──────────────────────────────────────────────
+async function api(method, path, body, withAuth) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (withAuth) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  let data;
+  try { data = await res.json(); } catch { data = { error: 'Server error — please try again' }; }
+  return { ok: res.ok, status: res.status, data };
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+async function doLogin() {
+  const id  = document.getElementById('li_id').value.trim();
+  const pw  = document.getElementById('li_pw').value;
+  const err = document.getElementById('loginErr');
+  const btn = document.getElementById('loginBtn');
+  err.classList.remove('show');
+  if (!id) return showErr(err, 'Enter your phone number or email');
+  if (!pw) return showErr(err, 'Enter your password');
+  const isEmail = id.includes('@');
+  const body = isEmail ? { email: id.toLowerCase(), password: pw } : { phone: id.replace(/\s+/g,''), password: pw };
+  setLoad(btn, true);
+  try {
+    const { ok, data } = await api('POST', '/api/login', body, false);
+    if (!ok) return showErr(err, data.error || 'Login failed');
+    token = data.token; me = data.user;
+    localStorage.setItem('nrt', token);
+    localStorage.setItem('nrm', JSON.stringify(me));
+    showApp();
+  } catch { showErr(err, 'Connection failed — check your internet'); }
+  finally { setLoad(btn, false); }
+}
+
+// ── REGISTER ─────────────────────────────────────────────────
+async function doRegister() {
+  const name  = document.getElementById('rg_name').value.trim();
+  const phone = document.getElementById('rg_phone').value.trim().replace(/\s+/g,'');
+  const email = document.getElementById('rg_email').value.trim().toLowerCase();
+  const pw    = document.getElementById('rg_pw').value;
+  const pw2   = document.getElementById('rg_pw2').value;
+  const err   = document.getElementById('registerErr');
+  const btn   = document.getElementById('registerBtn');
+  err.classList.remove('show');
+
+  // Validate
+  if (!name)               return showErr(err, 'Enter your full name');
+  if (!phone && !email)    return showErr(err, 'Enter a phone number or email address');
+  if (phone) {
+    const digits = phone.replace(/[^\d]/g,'');
+    if (digits.length < 8) return showErr(err, 'Phone number is too short — include full number e.g. +211 920 000 000');
+  }
+  if (email && !/\S+@\S+\.\S+/.test(email)) return showErr(err, 'Email address is not valid');
+  if (!pw)                 return showErr(err, 'Enter a password');
+  if (pw.length < 6)       return showErr(err, 'Password must be at least 6 characters');
+  if (pw !== pw2)          return showErr(err, 'Passwords do not match');
+
+  const body = { name, password: pw };
+  if (phone) body.phone = phone;
+  if (email) body.email = email;
+
+  setLoad(btn, true);
+  try {
+    const { ok, data } = await api('POST', '/api/register', body, false);
+    if (!ok) return showErr(err, data.error || 'Registration failed — please try again');
+    token = data.token; me = data.user;
+    localStorage.setItem('nrt', token);
+    localStorage.setItem('nrm', JSON.stringify(me));
+    showApp();
+  } catch { showErr(err, 'Connection failed — check your internet'); }
+  finally { setLoad(btn, false); }
+}
+
+function logout() {
+  token = ''; me = null;
+  localStorage.removeItem('nrt');
+  localStorage.removeItem('nrm');
+  showAuth();
+  switchAuth('login');
+}
+
+// ── BOOKING ───────────────────────────────────────────────────
+function selV(el) {
+  document.querySelectorAll('.vehicle').forEach(v => v.classList.remove('active'));
+  el.classList.add('active');
+  selVehicle = el.dataset.type;
+  const icons = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+  document.getElementById('fareIc').textContent = icons[selVehicle];
+  schedFare();
+}
+function selPay(el) {
+  document.querySelectorAll('.popt').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  selPayment = el.textContent.trim();
+  if (selPayment === 'Cash') selPayment = 'Cash (SSP)';
+  if (selPayment === 'MTN MoMo') selPayment = 'MTN MoMo';
+  if (selPayment === 'Airtel') selPayment = 'Airtel Money';
+}
+function schedFare() {
+  clearTimeout(fareTimer);
+  fareTimer = setTimeout(fetchFare, 600);
+  updateSummary();
+}
+async function fetchFare() {
+  const p = document.getElementById('pickup').value.trim();
+  const d = document.getElementById('dest').value.trim();
+  if (!p || !d) { document.getElementById('fareBar').classList.remove('show'); return; }
+  try {
+    const { data } = await api('GET', `/api/fare?type=${encodeURIComponent(selVehicle)}`, null, false);
+    document.getElementById('fareVal').textContent  = `SSP ${(data.estimatedFare||0).toLocaleString()}`;
+    document.getElementById('fareNote').textContent = `~${data.estimatedKm} km${data.nightSurcharge?' · 🌙 Night +20%':''}`;
+    document.getElementById('fareBar').classList.add('show');
+    updateSummary(data);
+  } catch {}
+}
+function updateSummary(fareData) {
+  const p    = document.getElementById('pickup').value.trim();
+  const d    = document.getElementById('dest').value.trim();
+  const date = document.getElementById('rdate').value;
+  const time = document.getElementById('rtime').value;
+  const icons = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+  const lbls  = {'boda-boda':'Boda-Boda', sedan:'Sedan', suv:'SUV'};
+  if (!p || !d) return;
+  let html = `
+    <div class="summ-row"><span class="summ-lbl">Vehicle</span><span class="summ-val">${icons[selVehicle]} ${lbls[selVehicle]}</span></div>
+    <div class="summ-row"><span class="summ-lbl">From</span><span class="summ-val">${p}</span></div>
+    <div class="summ-row"><span class="summ-lbl">To</span><span class="summ-val">${d}</span></div>
+    <div class="summ-row"><span class="summ-lbl">Date / Time</span><span class="summ-val">${date} ${time}</span></div>
+    <div class="summ-row"><span class="summ-lbl">Payment</span><span class="summ-val">${selPayment}</span></div>
+  `;
+  if (fareData) html += `<div class="summ-row"><span class="summ-lbl">Est. Fare</span><span class="summ-val green">SSP ${(fareData.estimatedFare||0).toLocaleString()}${fareData.nightSurcharge?' 🌙':''}</span></div>`;
+  document.getElementById('summaryRows').innerHTML = html;
+}
+
+async function submitBook() {
+  const pickup = document.getElementById('pickup').value.trim();
+  const dest   = document.getElementById('dest').value.trim();
+  const date   = document.getElementById('rdate').value;
+  const time   = document.getElementById('rtime').value;
+  const notes  = document.getElementById('notes').value.trim();
+  const errEl  = document.getElementById('bookErr');
+  const btn    = document.getElementById('bookBtn');
+  errEl.classList.remove('show');
+  if (!pickup) return showErr(errEl, 'Enter a pickup location');
+  if (!dest)   return showErr(errEl, 'Enter a destination');
+  setLoad(btn, true);
+  try {
+    const { ok, data } = await api('POST', '/api/rides', { vehicleType:selVehicle, pickup, destination:dest, date, time, paymentMethod:selPayment, notes }, true);
+    if (ok === false && data.status === 401) { logout(); return; }
+    if (!ok) return showErr(errEl, data.error || 'Booking failed');
+    // Show modal
+    document.getElementById('modalRef').textContent = data.ref;
+    const icons = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+    const lbls  = {'boda-boda':'Boda-Boda', sedan:'Sedan', suv:'SUV'};
+    document.getElementById('modalRows').innerHTML = `
+      <div class="mrow"><span class="mrow-l">Vehicle</span><span class="mrow-v">${icons[data.vehicleType]} ${lbls[data.vehicleType]}</span></div>
+      <div class="mrow"><span class="mrow-l">From</span><span class="mrow-v">${pickup}</span></div>
+      <div class="mrow"><span class="mrow-l">To</span><span class="mrow-v">${dest}</span></div>
+      <div class="mrow"><span class="mrow-l">Fare</span><span class="mrow-v green">SSP ${(data.estimatedFare||0).toLocaleString()}</span></div>
+      <div class="mrow"><span class="mrow-l">Payment</span><span class="mrow-v">${selPayment}</span></div>
+      <div class="mrow"><span class="mrow-l">Status</span><span class="mrow-v" style="color:var(--gold);">⏳ Pending driver</span></div>
+    `;
+    document.getElementById('modal').classList.add('open');
+    ['pickup','dest','notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fareBar').classList.remove('show');
+    document.getElementById('summaryRows').innerHTML = '<span style="color:var(--muted);font-style:italic;font-size:.8rem;">Fill in your route to see a summary</span>';
+    if (me) { me.totalRides = (me.totalRides||0)+1; localStorage.setItem('nrm', JSON.stringify(me)); }
+  } catch { showErr(errEl, 'Connection failed — try again'); }
+  finally { setLoad(btn, false); }
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function goRides() { closeModal(); goView('rides'); }
+
+// ── RIDES ─────────────────────────────────────────────────────
+async function loadRides() {
+  document.getElementById('ridesList').innerHTML = '<div class="empty"><div class="empty-ic">⏳</div><div class="empty-title">Loading…</div></div>';
+  try {
+    const { ok, data } = await api('GET', '/api/rides', null, true);
+    if (!ok && data.status === 401) { logout(); return; }
+    allRides = data.rides || [];
+    renderRides(allRides);
+  } catch {
+    document.getElementById('ridesList').innerHTML = '<div class="empty"><div class="empty-ic">⚠️</div><div class="empty-title">Could not load rides</div></div>';
+  }
+}
+
+function renderRides(rides) {
+  const list = document.getElementById('ridesList');
+  if (!rides.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-ic">🚗</div><div class="empty-title">No rides yet</div><div style="font-size:.82rem;color:var(--muted);margin-top:4px;">Book your first ride above</div></div>';
+    return;
+  }
+  const icons = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+  list.innerHTML = rides.map(r => `
+    <div class="ride-card">
+      <div class="rc-ic">${icons[r.vehicleType]||'🚗'}</div>
+      <div class="rc-body">
+        <div class="rc-ref">${r.ref}</div>
+        <div class="rc-route">${r.pickup} → ${r.destination}</div>
+        <div class="rc-meta">${r.date} · ${r.time} · ${r.paymentMethod}</div>
+        ${r.driverName ? `<div class="rc-meta" style="color:var(--green);margin-top:2px;">Driver: ${r.driverName}</div>` : ''}
+      </div>
+      <div class="rc-right">
+        <div class="rc-fare">SSP ${(r.estimatedFare||0).toLocaleString()}</div>
+        <div><span class="sbadge st-${r.status}">${stLbl(r.status)}</span></div>
+        <div class="rc-date">${new Date(r.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterRides(status, btn) {
+  document.querySelectorAll('.rfbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRides(status === 'all' ? allRides : allRides.filter(r => r.status === status));
+}
+
+async function trackRide() {
+  const ref    = document.getElementById('trackInp').value.trim().toUpperCase();
+  const result = document.getElementById('trackResult');
+  if (!ref) return;
+  result.classList.remove('show');
+  result.innerHTML = '<span style="color:var(--muted)">Looking up ride…</span>';
+  result.classList.add('show');
+  try {
+    const { ok, data } = await api('GET', `/api/rides/${ref}`, null, true);
+    if (!ok) { result.innerHTML = `<span style="color:var(--red)">❌ ${data.error}</span>`; return; }
+    const icons = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+    result.innerHTML = `
+      <span class="sbadge st-${data.status}" style="margin-bottom:10px;display:inline-block;">${stLbl(data.status)}</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.82rem;margin-top:8px;">
+        <div><span style="color:var(--muted)">Ref: </span><strong>${data.ref}</strong></div>
+        <div><span style="color:var(--muted)">Vehicle: </span><strong>${icons[data.vehicleType]||''} ${data.vehicleType}</strong></div>
+        <div><span style="color:var(--muted)">From: </span><strong>${data.pickup}</strong></div>
+        <div><span style="color:var(--muted)">To: </span><strong>${data.destination}</strong></div>
+        <div><span style="color:var(--muted)">Fare: </span><strong style="color:var(--green)">SSP ${(data.estimatedFare||0).toLocaleString()}</strong></div>
+        ${data.driverName ? `<div><span style="color:var(--muted)">Driver: </span><strong>${data.driverName}</strong></div>` : ''}
+      </div>
+    `;
+  } catch { result.innerHTML = '<span style="color:var(--red)">❌ Connection error</span>'; }
+}
+
+function stLbl(s) { return {pending:'⏳ Pending',assigned:'🚗 Assigned',completed:'✅ Done',cancelled:'❌ Cancelled'}[s]||s; }
+
+// ── PROFILE ───────────────────────────────────────────────────
+async function loadProfile() {
+  try {
+    const { ok, data } = await api('GET', '/api/me', null, true);
+    if (!ok) return;
+    me = { ...me, ...data };
+    localStorage.setItem('nrm', JSON.stringify(me));
+    const init = (data.name||'?')[0].toUpperCase();
+    document.getElementById('profAv').textContent       = init;
+    document.getElementById('profName').textContent     = data.name;
+    document.getElementById('profContact').textContent  = [data.phone, data.email].filter(Boolean).join(' · ') || '—';
+    document.getElementById('profRides').textContent    = data.totalRides || 0;
+    document.getElementById('profSince').textContent    = new Date(data.createdAt).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+    document.getElementById('pf_name').value  = data.name  || '';
+    document.getElementById('pf_email').value = data.email || '';
+  } catch {}
+}
+async function saveProfile() {
+  const name  = document.getElementById('pf_name').value.trim();
+  const email = document.getElementById('pf_email').value.trim();
+  const ok    = document.getElementById('pfOk');
+  const err   = document.getElementById('pfErr');
+  ok.classList.remove('show'); err.classList.remove('show');
+  const { ok: success, data } = await api('PATCH', '/api/me', { name, email }, true);
+  if (!success) { err.textContent = data.error; err.classList.add('show'); return; }
+  ok.classList.add('show');
+  if (me) { me.name = name; localStorage.setItem('nrm', JSON.stringify(me)); updateHeader(); }
+  setTimeout(() => ok.classList.remove('show'), 3000);
+}
+async function savePw() {
+  const password    = document.getElementById('pf_oldpw').value;
+  const newPassword = document.getElementById('pf_newpw').value;
+  const ok  = document.getElementById('pwOk');
+  const err = document.getElementById('pwErr');
+  ok.classList.remove('show'); err.classList.remove('show');
+  if (!password || !newPassword) { err.textContent = 'Both fields required'; err.classList.add('show'); return; }
+  const { ok: success, data } = await api('PATCH', '/api/me', { password, newPassword }, true);
+  if (!success) { err.textContent = data.error; err.classList.add('show'); return; }
+  ok.classList.add('show');
+  document.getElementById('pf_oldpw').value = '';
+  document.getElementById('pf_newpw').value = '';
+  setTimeout(() => ok.classList.remove('show'), 3000);
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+function setLoad(btn, state) { btn.disabled = state; btn.classList.toggle('loading', state); }
+</script>
+</body>
+</html>

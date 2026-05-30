@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NileRide Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0d;--card:#161616;--card2:#1e1e1e;--green:#00c853;--green2:#00a846;--greenbg:rgba(0,200,83,.1);--border:#2a2a2a;--border2:#333;--text:#f0f0f0;--muted:#888;--white:#fff;--red:#ff4d4d;--gold:#ffd600;--blue:#3b82f6;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+.screen{display:none;min-height:100vh;}
+.screen.show{display:flex;}
+
+/* LOGIN */
+#loginScreen{align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(0,200,83,.12),transparent);}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px 36px;max-width:380px;width:100%;text-align:center;}
+.login-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px;}
+.login-ic{width:44px;height:44px;background:var(--green);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.login-tx{font-size:1.4rem;font-weight:900;color:var(--white);}
+.login-tx span{color:var(--green);}
+.login-badge{display:inline-block;background:var(--greenbg);color:var(--green);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:100px;margin-bottom:24px;}
+.login-title{font-size:1.2rem;font-weight:800;color:var(--white);margin-bottom:4px;}
+.login-sub{font-size:.82rem;color:var(--muted);margin-bottom:24px;}
+.field{margin-bottom:14px;text-align:left;}
+.field label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:6px;}
+.inp{width:100%;background:var(--card2);border:1.5px solid var(--border);border-radius:11px;padding:12px 14px;font-family:'Inter',sans-serif;font-size:.88rem;color:var(--text);outline:none;transition:border-color .2s;}
+.inp:focus{border-color:var(--green);}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:11px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;border:none;transition:all .2s;}
+.btn-green{background:var(--green);color:#000;}
+.btn-green:hover{background:var(--green2);}
+.btn-sm{width:auto;padding:7px 14px;font-size:.78rem;border-radius:8px;}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);}
+.btn-outline:hover{border-color:var(--green);color:var(--green);}
+.err-box{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.25);border-radius:9px;padding:10px 13px;font-size:.82rem;color:var(--red);margin-top:10px;display:none;}
+.err-box.show{display:block;}
+.login-hint{font-size:.75rem;color:var(--muted);margin-top:14px;line-height:1.7;}
+.login-hint strong{color:var(--green);}
+
+/* APP */
+#appScreen{flex-direction:row;}
+.sidebar{width:220px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;}
+.sb-logo{display:flex;align-items:center;gap:8px;padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.sb-logo-ic{width:32px;height:32px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.sb-logo-tx{font-size:1rem;font-weight:900;color:var(--white);}
+.sb-logo-tx span{color:var(--green);}
+.sb-sec{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 20px;margin:14px 0 4px;}
+.sb-btn{display:flex;align-items:center;gap:9px;padding:10px 20px;font-size:.83rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;border:none;background:none;width:100%;text-align:left;font-family:'Inter',sans-serif;}
+.sb-btn:hover{color:var(--white);background:var(--card2);}
+.sb-btn.active{color:var(--green);background:var(--greenbg);border-left:3px solid var(--green);}
+.sb-count{margin-left:auto;background:var(--green);color:#000;font-size:.6rem;font-weight:800;padding:2px 6px;border-radius:100px;}
+.sb-bottom{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border);}
+.sb-user{font-size:.72rem;color:var(--muted);margin-bottom:8px;}
+.btn-logout{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:8px;font-size:.78rem;font-weight:600;cursor:pointer;width:100%;font-family:'Inter',sans-serif;transition:all .2s;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+.main-wrap{flex:1;margin-left:220px;display:flex;flex-direction:column;min-height:100vh;}
+.top-bar{background:var(--card);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.tb-title{font-size:1rem;font-weight:800;color:var(--white);}
+.tb-right{display:flex;gap:10px;align-items:center;}
+.content{padding:24px 28px;flex:1;}
+.tab-panel{display:none;}
+.tab-panel.show{display:block;}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+.sc.g{border-color:rgba(0,200,83,.25);background:rgba(0,200,83,.05);}
+.sc.y{border-color:rgba(255,214,0,.2);background:rgba(255,214,0,.04);}
+.sc.b{border-color:rgba(59,130,246,.2);background:rgba(59,130,246,.04);}
+.sc.r{border-color:rgba(255,77,77,.2);background:rgba(255,77,77,.04);}
+.sc-lbl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.sc-val{font-size:1.7rem;font-weight:900;color:var(--white);line-height:1;}
+.sc.g .sc-val{color:var(--green);}
+.sc.y .sc-val{color:var(--gold);}
+.sc.b .sc-val{color:var(--blue);}
+.sc.r .sc-val{color:var(--red);}
+.sc-sub{font-size:.7rem;color:var(--muted);margin-top:4px;}
+.rev-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.rev-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+.rev-title{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.rev-val{font-size:1.5rem;font-weight:900;color:var(--white);}
+.rev-sub{font-size:.7rem;color:var(--muted);margin-top:4px;}
+
+/* FILTERS */
+.filters{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.search-inp{flex:1;min-width:180px;background:var(--card2);border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'Inter',sans-serif;font-size:.82rem;color:var(--text);outline:none;transition:border-color .2s;}
+.search-inp:focus{border-color:var(--green);}
+.filter-sel{background:var(--card2);border:1.5px solid var(--border);border-radius:8px;padding:8px 11px;font-family:'Inter',sans-serif;font-size:.82rem;color:var(--text);outline:none;cursor:pointer;transition:border-color .2s;}
+.filter-sel:focus{border-color:var(--green);}
+
+/* TABLE */
+.tbl-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.tbl-hdr{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.tbl-title{font-size:.85rem;font-weight:700;color:var(--white);}
+.tbl-count{font-size:.75rem;color:var(--muted);}
+.tbl-scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead{background:var(--card2);}
+th{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--card2);}
+td{padding:12px 14px;font-size:.82rem;color:var(--text);vertical-align:middle;}
+.td-ref{font-weight:800;color:var(--white);font-size:.85rem;}
+.td-link{color:var(--green);text-decoration:none;font-weight:700;}
+.td-link:hover{text-decoration:underline;}
+.sbadge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.st-pending{background:rgba(255,214,0,.12);color:var(--gold);}
+.st-assigned{background:rgba(59,130,246,.12);color:#60a5fa;}
+.st-completed{background:rgba(0,200,83,.12);color:var(--green);}
+.st-cancelled{background:rgba(255,77,77,.12);color:var(--red);}
+.st-active{background:rgba(0,200,83,.12);color:var(--green);}
+.td-actions{display:flex;gap:5px;flex-wrap:nowrap;}
+.ta-btn{border:none;border-radius:6px;padding:5px 10px;font-size:.7rem;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'Inter',sans-serif;}
+.ta-edit{background:var(--greenbg);color:var(--green);}
+.ta-done{background:rgba(0,200,83,.15);color:var(--green);}
+.ta-cancel{background:rgba(255,77,77,.1);color:var(--red);}
+.ta-del{background:var(--card2);color:var(--muted);}
+.ta-del:hover{background:rgba(255,77,77,.1);color:var(--red);}
+.empty-row td{text-align:center;padding:50px;color:var(--muted);font-size:.85rem;}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;border-top:1px solid var(--border);}
+.pg-info{font-size:.75rem;color:var(--muted);}
+.pg-btns{display:flex;gap:5px;}
+.pg-btn{background:var(--card2);border:1.5px solid var(--border);border-radius:6px;padding:5px 11px;font-size:.75rem;font-weight:600;cursor:pointer;color:var(--muted);font-family:'Inter',sans-serif;transition:all .2s;}
+.pg-btn:hover:not(:disabled){border-color:var(--green);color:var(--green);}
+.pg-btn.active{background:var(--green);border-color:var(--green);color:#000;}
+.pg-btn:disabled{opacity:.3;cursor:not-allowed;}
+
+/* SECTION HDR */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.sec-hdr-title{font-size:1rem;font-weight:800;color:var(--white);}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px 28px;max-width:480px;width:100%;animation:pop .3s ease;max-height:90vh;overflow-y:auto;}
+@keyframes pop{from{transform:scale(.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-title{font-size:1.1rem;font-weight:800;color:var(--white);margin-bottom:18px;}
+.mf{margin-bottom:12px;}
+.mf label{font-size:.7rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:5px;}
+.mi{width:100%;background:var(--card2);border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;font-family:'Inter',sans-serif;font-size:.85rem;color:var(--text);outline:none;transition:border-color .2s;}
+.mi:focus{border-color:var(--green);}
+select.mi{appearance:none;}
+textarea.mi{resize:vertical;min-height:70px;}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.m-actions{display:flex;gap:10px;margin-top:18px;}
+.btn-ms{flex:1;background:var(--green);color:#000;border:none;border-radius:9px;padding:11px;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:background .2s;}
+.btn-ms:hover{background:var(--green2);}
+.btn-mc{background:var(--card2);border:1.5px solid var(--border);border-radius:9px;padding:11px 18px;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s;}
+.btn-mc:hover{border-color:var(--red);color:var(--red);}
+.m-err{font-size:.78rem;color:var(--red);margin-top:8px;display:none;}
+.m-err.show{display:block;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#000;border-radius:12px;padding:13px 20px;font-size:.85rem;font-weight:700;box-shadow:0 8px 32px rgba(0,200,83,.3);z-index:1000;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen show">
+  <div class="login-card">
+    <div class="login-logo"><div class="login-ic">🚗</div><span class="login-tx">Nile<span>Ride</span></span></div>
+    <div class="login-badge">Admin Dashboard</div>
+    <div class="login-title">Admin Login</div>
+    <div class="login-sub">Enter your admin password to manage rides</div>
+    <div class="field"><label>Admin Password</label><input class="inp" type="password" id="pwInp" placeholder="Admin password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-green" onclick="doLogin()">🔐 Log In</button>
+    <div class="err-box" id="loginErr"></div>
+    <div class="login-hint">Default: <strong>NileRide2025!</strong><br>Set via <code>ADMIN_PASSWORD</code> env var<br><br><a href="/" style="color:var(--green);text-decoration:none;font-weight:700;">← Back to customer site</a></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="screen">
+  <div class="sidebar">
+    <div class="sb-logo"><div class="sb-logo-ic">🚗</div><span class="sb-logo-tx">Nile<span>Ride</span></span></div>
+    <div class="sb-sec">Overview</div>
+    <button class="sb-btn active" onclick="showTab('dashboard')">📊 Dashboard</button>
+    <div class="sb-sec">Manage</div>
+    <button class="sb-btn" onclick="showTab('rides')">📋 Rides <span class="sb-count" id="sbPending">0</span></button>
+    <button class="sb-btn" onclick="showTab('customers')">👥 Customers</button>
+    <button class="sb-btn" onclick="showTab('drivers')">🏍️ Drivers</button>
+    <div class="sb-sec">Quick</div>
+    <button class="sb-btn" onclick="quickFilter('pending')">⏳ Pending</button>
+    <button class="sb-btn" onclick="quickFilter('assigned')">🚗 Assigned</button>
+    <button class="sb-btn" onclick="quickFilter('completed')">✅ Completed</button>
+    <div class="sb-bottom">
+      <div class="sb-user">Logged in as Admin</div>
+      <button class="btn-logout" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="top-bar">
+      <div class="tb-title" id="pageTitle">Dashboard</div>
+      <div class="tb-right">
+        <button class="btn btn-outline btn-sm" onclick="refreshAll()">⟳ Refresh</button>
+        <button class="btn btn-green  btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+        <a href="/" style="font-size:.75rem;color:var(--muted);text-decoration:none;">← Site</a>
+        <a href="/driver.html" style="font-size:.75rem;color:var(--muted);text-decoration:none;">Driver →</a>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div class="tab-panel show" id="tab-dashboard">
+        <div class="stats-row">
+          <div class="sc g"><div class="sc-lbl">Total Rides</div><div class="sc-val" id="s-total">—</div><div class="sc-sub">All time</div></div>
+          <div class="sc y"><div class="sc-lbl">Today</div><div class="sc-val" id="s-today">—</div><div class="sc-sub">Booked today</div></div>
+          <div class="sc b"><div class="sc-lbl">Customers</div><div class="sc-val" id="s-cust">—</div><div class="sc-sub">Registered</div></div>
+          <div class="sc" ><div class="sc-lbl">Drivers</div><div class="sc-val" id="s-drv">—</div><div class="sc-sub">On platform</div></div>
+        </div>
+        <div class="stats-row">
+          <div class="sc y"><div class="sc-lbl">Pending</div><div class="sc-val" id="s-pend">—</div></div>
+          <div class="sc b"><div class="sc-lbl">Assigned</div><div class="sc-val" id="s-asgn">—</div></div>
+          <div class="sc g"><div class="sc-lbl">Completed</div><div class="sc-val" id="s-comp">—</div></div>
+          <div class="sc r"><div class="sc-lbl">Cancelled</div><div class="sc-val" id="s-canc">—</div></div>
+        </div>
+        <div class="rev-row">
+          <div class="rev-card"><div class="rev-title">Total Revenue (Completed)</div><div class="rev-val" id="s-rev">—</div><div class="rev-sub">SSP from completed rides</div></div>
+          <div class="rev-card"><div class="rev-title">Today's Revenue</div><div class="rev-val" id="s-trev">—</div><div class="rev-sub">SSP today</div></div>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hdr"><div class="tbl-title">Bookings by Vehicle</div></div>
+          <table><thead><tr><th>Vehicle</th><th>Bookings</th><th>Share</th></tr></thead>
+          <tbody id="typeRows"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RIDES -->
+      <div class="tab-panel" id="tab-rides">
+        <div class="filters">
+          <input class="search-inp" id="rSearch" placeholder="Search ref, name, phone, location…" onkeydown="if(event.key==='Enter')applyFilters()">
+          <select class="filter-sel" id="rStatus"><option value="">All Statuses</option><option value="pending">⏳ Pending</option><option value="assigned">🚗 Assigned</option><option value="completed">✅ Completed</option><option value="cancelled">❌ Cancelled</option></select>
+          <select class="filter-sel" id="rType"><option value="">All Vehicles</option><option value="boda-boda">🏍️ Boda-Boda</option><option value="sedan">🚗 Sedan</option><option value="suv">🚙 SUV</option></select>
+          <button class="btn btn-green btn-sm" onclick="applyFilters()">Filter</button>
+          <button class="btn btn-outline btn-sm" onclick="clearFilters()">Clear</button>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hdr"><div class="tbl-title">All Ride Bookings</div><div class="tbl-count" id="rCount">—</div></div>
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th>Ref</th><th>Customer</th><th>Phone</th><th>Vehicle</th><th>Route</th><th>Date</th><th>Fare</th><th>Payment</th><th>Status</th><th>Driver</th><th>Actions</th></tr></thead>
+              <tbody id="ridesBody"><tr><td colspan="11" class="empty-row">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <div class="pg-info" id="pgInfo">—</div>
+            <div class="pg-btns" id="pgBtns"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div class="tab-panel" id="tab-customers">
+        <div class="sec-hdr">
+          <div class="sec-hdr-title">Registered Customers</div>
+          <input class="search-inp" id="cSearch" placeholder="Search name or phone…" style="max-width:260px;flex:none;" oninput="renderCustomers()">
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hdr"><div class="tbl-title">All Customers</div><div class="tbl-count" id="cCount">—</div></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Rides</th><th>Joined</th></tr></thead>
+            <tbody id="custBody"><tr><td colspan="5" class="empty-row">Loading…</td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DRIVERS -->
+      <div class="tab-panel" id="tab-drivers">
+        <div class="sec-hdr">
+          <div class="sec-hdr-title">Drivers</div>
+          <button class="btn btn-green btn-sm" onclick="openAddDriver()">+ Add Driver</button>
+        </div>
+        <div class="tbl-wrap">
+          <div class="tbl-hdr"><div class="tbl-title">All Drivers</div><div class="tbl-count" id="dCount">—</div></div>
+          <div class="tbl-scroll">
+            <table><thead><tr><th>Name</th><th>Phone</th><th>Vehicle</th><th>Plate</th><th>Rating</th><th>Status</th><th>Joined</th></tr></thead>
+            <tbody id="drvBody"><tr><td colspan="7" class="empty-row">Loading…</td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT RIDE MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <div class="modal-title">Update Ride</div>
+    <input type="hidden" id="editId">
+    <div class="mf"><label>Ref</label><input class="mi" id="editRef" readonly style="opacity:.5;"></div>
+    <div class="m-row">
+      <div class="mf"><label>Status</label><select class="mi" id="editStatus"><option value="pending">⏳ Pending</option><option value="assigned">🚗 Assigned</option><option value="completed">✅ Completed</option><option value="cancelled">❌ Cancelled</option></select></div>
+      <div class="mf"><label>Driver Name</label><input class="mi" id="editDrvName" placeholder="e.g. Moses N."></div>
+    </div>
+    <div class="mf"><label>Driver ID (for driver app)</label><input class="mi" id="editDrvId" placeholder="Driver DB ID"></div>
+    <div class="mf"><label>Admin Notes</label><textarea class="mi" id="editNotes" placeholder="Internal notes…"></textarea></div>
+    <div class="m-err" id="editErr"></div>
+    <div class="m-actions">
+      <button class="btn-mc" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn-ms" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD DRIVER MODAL -->
+<div class="modal-bg" id="addDrvModal">
+  <div class="modal">
+    <div class="modal-title">Add New Driver</div>
+    <div class="m-row">
+      <div class="mf"><label>Full Name</label><input class="mi" id="d_name" placeholder="Driver name"></div>
+      <div class="mf"><label>Phone</label><input class="mi" id="d_phone" placeholder="+211 9__ ___ ___"></div>
+    </div>
+    <div class="m-row">
+      <div class="mf"><label>Vehicle Type</label><select class="mi" id="d_type"><option value="boda-boda">🏍️ Boda-Boda</option><option value="sedan">🚗 Sedan</option><option value="suv">🚙 SUV</option></select></div>
+      <div class="mf"><label>Plate Number</label><input class="mi" id="d_plate" placeholder="e.g. UAA 123K"></div>
+    </div>
+    <div class="mf"><label>Login Password</label><input class="mi" id="d_pw" type="password" placeholder="Driver's password"></div>
+    <div class="m-err" id="drvErr"></div>
+    <div class="m-actions">
+      <button class="btn-mc" onclick="closeModal('addDrvModal')">Cancel</button>
+      <button class="btn-ms" onclick="saveDriver()">Add Driver</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let adminToken = sessionStorage.getItem('nra') || '';
+let ridesPage = 1, ridesFilters = {}, allCust = [], allDrv = [];
+const LIM = 30;
+
+window.addEventListener('DOMContentLoaded', () => { if (adminToken) showAdminApp(); });
+
+// ── AUTH ──────────────────────────────────────────────────────
+async function doLogin() {
+  const pw  = document.getElementById('pwInp').value;
+  const err = document.getElementById('loginErr');
+  err.classList.remove('show');
+  if (!pw) { err.textContent = 'Enter password'; err.classList.add('show'); return; }
+  try {
+    const res  = await fetch(`${API}/api/admin/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: pw }) });
+    const data = await res.json();
+    if (!res.ok) { err.textContent = data.error; err.classList.add('show'); return; }
+    adminToken = data.token;
+    sessionStorage.setItem('nra', adminToken);
+    showAdminApp();
+  } catch { err.textContent = 'Cannot connect to server'; err.classList.add('show'); }
+}
+function showAdminApp() {
+  document.getElementById('loginScreen').classList.remove('show');
+  document.getElementById('appScreen').classList.add('show');
+  loadStats(); loadRides(); loadCustomers(); loadDrivers();
+  setInterval(() => { loadStats(); loadRides(); }, 30000);
+}
+function logout() { sessionStorage.removeItem('nra'); location.reload(); }
+function adminHdr() { return { 'Content-Type':'application/json', 'x-admin-token': adminToken }; }
+
+// ── TABS ──────────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(t => t.classList.remove('show'));
+  document.getElementById(`tab-${name}`).classList.add('show');
+  document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget && event.currentTarget.classList.add('active');
+  const titles = { dashboard:'Dashboard', rides:'All Rides', customers:'Customers', drivers:'Drivers' };
+  document.getElementById('pageTitle').textContent = titles[name] || name;
+}
+function quickFilter(status) {
+  document.getElementById('rStatus').value = status;
+  ridesFilters = { status }; ridesPage = 1;
+  showTab('rides'); loadRides();
+}
+function refreshAll() { loadStats(); loadRides(); loadCustomers(); loadDrivers(); toast('Refreshed ✓'); }
+
+// ── STATS ─────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const res  = await fetch(`${API}/api/admin/stats`, { headers: adminHdr() });
+    const d    = await res.json();
+    document.getElementById('s-total').textContent = d.totalRides;
+    document.getElementById('s-today').textContent = d.todayRides;
+    document.getElementById('s-cust').textContent  = d.customers;
+    document.getElementById('s-drv').textContent   = d.drivers;
+    document.getElementById('s-pend').textContent  = d.pending;
+    document.getElementById('s-asgn').textContent  = d.assigned;
+    document.getElementById('s-comp').textContent  = d.completed;
+    document.getElementById('s-canc').textContent  = d.cancelled;
+    document.getElementById('s-rev').textContent   = 'SSP ' + (d.revenue||0).toLocaleString();
+    document.getElementById('s-trev').textContent  = 'SSP 0';
+    document.getElementById('sbPending').textContent = d.pending;
+    const icons = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+    const total = d.totalRides || 1;
+    document.getElementById('typeRows').innerHTML = Object.entries(d.byType||{})
+      .sort((a,b)=>b[1]-a[1])
+      .map(([t,c]) => `<tr><td>${icons[t]||''} ${t}</td><td><strong>${c}</strong></td><td>${Math.round(c/total*100)}%</td></tr>`)
+      .join('') || '<tr><td colspan="3" class="empty-row">No rides yet</td></tr>';
+  } catch {}
+}
+
+// ── RIDES ─────────────────────────────────────────────────────
+async function loadRides(pg) {
+  if (pg) ridesPage = pg;
+  const params = new URLSearchParams({ page: ridesPage, limit: LIM, ...ridesFilters });
+  document.getElementById('ridesBody').innerHTML = '<tr><td colspan="11" class="empty-row">Loading…</td></tr>';
+  try {
+    const res  = await fetch(`${API}/api/admin/rides?${params}`, { headers: adminHdr() });
+    const data = await res.json();
+    document.getElementById('rCount').textContent = `${data.total} booking${data.total!==1?'s':''}`;
+    if (!data.rides.length) { document.getElementById('ridesBody').innerHTML='<tr><td colspan="11" class="empty-row">No rides found</td></tr>'; renderPg(0,0); return; }
+    const ic = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+    document.getElementById('ridesBody').innerHTML = data.rides.map(r => `
+      <tr>
+        <td class="td-ref">${r.ref}</td>
+        <td>${r.customerName||'—'}</td>
+        <td><a href="tel:${r.customerPhone}" class="td-link">${r.customerPhone||'—'}</a></td>
+        <td>${ic[r.vehicleType]||''} ${r.vehicleType}</td>
+        <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${r.pickup}→${r.destination}">${r.pickup} → ${r.destination}</td>
+        <td style="white-space:nowrap;font-size:.78rem;">${r.date}<br><span style="color:var(--muted)">${r.time}</span></td>
+        <td style="font-weight:800;color:var(--green);">SSP ${(r.estimatedFare||0).toLocaleString()}</td>
+        <td style="font-size:.75rem;">${r.paymentMethod||'—'}</td>
+        <td><span class="sbadge st-${r.status}">${stLbl(r.status)}</span></td>
+        <td style="font-size:.75rem;color:var(--muted);">${r.driverName||'—'}</td>
+        <td><div class="td-actions">
+          <button class="ta-btn ta-edit" onclick='openEdit(${JSON.stringify({_id:r._id,ref:r.ref,status:r.status,driverAssigned:r.driverAssigned||"",driverName:r.driverName||"",adminNotes:r.adminNotes||""})})'>Edit</button>
+          ${r.status!=='completed'?`<button class="ta-btn ta-done" onclick="quickStatus('${r._id}','completed')">✓</button>`:''}
+          ${r.status!=='cancelled'?`<button class="ta-btn ta-cancel" onclick="quickStatus('${r._id}','cancelled')">✕</button>`:''}
+          <button class="ta-btn ta-del" onclick="delRide('${r._id}','${r.ref}')">🗑</button>
+        </div></td>
+      </tr>`).join('');
+    renderPg(data.total, data.page);
+  } catch { document.getElementById('ridesBody').innerHTML='<tr><td colspan="11" class="empty-row">❌ Connection error</td></tr>'; }
+}
+function renderPg(total, page) {
+  const pages = Math.ceil(total/LIM);
+  document.getElementById('pgInfo').textContent = `Page ${page} of ${pages} · ${total} total`;
+  const btns = document.getElementById('pgBtns');
+  btns.innerHTML = '';
+  for (let i=1; i<=Math.min(pages,8); i++) {
+    const b = document.createElement('button');
+    b.className = 'pg-btn' + (i===page?' active':'');
+    b.textContent = i;
+    b.onclick = () => loadRides(i);
+    btns.appendChild(b);
+  }
+}
+function applyFilters() {
+  ridesFilters = {};
+  const s = document.getElementById('rSearch').value.trim();
+  const st = document.getElementById('rStatus').value;
+  const vt = document.getElementById('rType').value;
+  if (s) ridesFilters.search = s;
+  if (st) ridesFilters.status = st;
+  if (vt) ridesFilters.vehicleType = vt;
+  ridesPage = 1; loadRides();
+}
+function clearFilters() {
+  ['rSearch','rStatus','rType'].forEach(id => document.getElementById(id).value='');
+  ridesFilters = {}; ridesPage = 1; loadRides();
+}
+async function quickStatus(id, status) {
+  await fetch(`${API}/api/admin/rides/${id}`, { method:'PATCH', headers:adminHdr(), body:JSON.stringify({status}) });
+  loadRides(); loadStats(); toast(status==='completed'?'✅ Marked complete':'❌ Cancelled');
+}
+async function delRide(id, ref) {
+  if (!confirm(`Delete ride ${ref}? This cannot be undone.`)) return;
+  await fetch(`${API}/api/admin/rides/${id}`, { method:'DELETE', headers:adminHdr() });
+  loadRides(); loadStats(); toast('🗑 Deleted');
+}
+function openEdit(r) {
+  document.getElementById('editId').value      = r._id;
+  document.getElementById('editRef').value     = r.ref;
+  document.getElementById('editStatus').value  = r.status;
+  document.getElementById('editDrvName').value = r.driverName;
+  document.getElementById('editDrvId').value   = r.driverAssigned;
+  document.getElementById('editNotes').value   = r.adminNotes;
+  document.getElementById('editErr').classList.remove('show');
+  openModal('editModal');
+}
+async function saveEdit() {
+  const id  = document.getElementById('editId').value;
+  const err = document.getElementById('editErr');
+  try {
+    const res = await fetch(`${API}/api/admin/rides/${id}`, { method:'PATCH', headers:adminHdr(), body: JSON.stringify({
+      status:         document.getElementById('editStatus').value,
+      driverAssigned: document.getElementById('editDrvId').value,
+      driverName:     document.getElementById('editDrvName').value,
+      notes:          document.getElementById('editNotes').value,
+    })});
+    const d = await res.json();
+    if (!res.ok) { err.textContent = d.error; err.classList.add('show'); return; }
+    closeModal('editModal'); loadRides(); loadStats(); toast('✅ Ride updated');
+  } catch { err.textContent = 'Connection error'; err.classList.add('show'); }
+}
+
+// ── CUSTOMERS ────────────────────────────────────────────────
+async function loadCustomers() {
+  try {
+    const res = await fetch(`${API}/api/admin/customers`, { headers: adminHdr() });
+    const d   = await res.json();
+    allCust = d.customers || [];
+    renderCustomers();
+  } catch {}
+}
+function renderCustomers() {
+  const q = (document.getElementById('cSearch')?.value||'').toLowerCase();
+  const list = q ? allCust.filter(c=>(c.name+c.phone+c.email).toLowerCase().includes(q)) : allCust;
+  document.getElementById('cCount').textContent = `${list.length} customer${list.length!==1?'s':''}`;
+  document.getElementById('custBody').innerHTML = list.length ? list.map(c=>`
+    <tr>
+      <td style="font-weight:700;">${c.name}</td>
+      <td><a href="tel:${c.phone}" class="td-link">${c.phone||'—'}</a></td>
+      <td style="color:var(--muted);">${c.email||'—'}</td>
+      <td style="font-weight:800;color:var(--green);">${c.totalRides||0}</td>
+      <td style="color:var(--muted);font-size:.78rem;">${new Date(c.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty-row">No customers yet</td></tr>';
+}
+
+// ── DRIVERS ──────────────────────────────────────────────────
+async function loadDrivers() {
+  try {
+    const res = await fetch(`${API}/api/admin/drivers`, { headers: adminHdr() });
+    const d   = await res.json();
+    allDrv = d.drivers || [];
+    renderDrivers();
+  } catch {}
+}
+function renderDrivers() {
+  const ic = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+  document.getElementById('dCount').textContent = `${allDrv.length} driver${allDrv.length!==1?'s':''}`;
+  document.getElementById('drvBody').innerHTML = allDrv.length ? allDrv.map(d=>`
+    <tr>
+      <td style="font-weight:700;">${d.name}</td>
+      <td><a href="tel:${d.phone}" class="td-link">${d.phone}</a></td>
+      <td>${ic[d.vehicleType]||''} ${d.vehicleType}</td>
+      <td style="font-weight:600;">${d.plate}</td>
+      <td>⭐ ${(d.rating||5).toFixed(1)}</td>
+      <td><span class="sbadge ${d.status==='active'?'st-active':'st-cancelled'}">${d.status}</span></td>
+      <td style="color:var(--muted);font-size:.78rem;">${new Date(d.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty-row">No drivers yet — add one above</td></tr>';
+}
+function openAddDriver() {
+  ['d_name','d_phone','d_plate','d_pw'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('drvErr').classList.remove('show');
+  openModal('addDrvModal');
+}
+async function saveDriver() {
+  const name  = document.getElementById('d_name').value.trim();
+  const phone = document.getElementById('d_phone').value.trim();
+  const type  = document.getElementById('d_type').value;
+  const plate = document.getElementById('d_plate').value.trim();
+  const pw    = document.getElementById('d_pw').value;
+  const err   = document.getElementById('drvErr');
+  err.classList.remove('show');
+  if (!name||!phone||!plate||!pw) { err.textContent='All fields required'; err.classList.add('show'); return; }
+  try {
+    const res  = await fetch(`${API}/api/admin/drivers`, { method:'POST', headers:adminHdr(), body:JSON.stringify({name,phone,vehicleType:type,plate,password:pw}) });
+    const data = await res.json();
+    if (!res.ok) { err.textContent=data.error; err.classList.add('show'); return; }
+    closeModal('addDrvModal'); loadDrivers(); loadStats(); toast('✅ Driver added');
+  } catch { err.textContent='Connection error'; err.classList.add('show'); }
+}
+
+function exportCSV() { window.open(`${API}/api/admin/export?token=${adminToken}`); }
+function stLbl(s) { return {pending:'⏳ Pending',assigned:'🚗 Assigned',completed:'✅ Done',cancelled:'❌ Cancelled'}[s]||s; }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.addEventListener('click', e => { if(e.target.classList.contains('modal-bg')) e.target.classList.remove('open'); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open')); });
+function toast(msg) { const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+</script>
+</body>
+</html>

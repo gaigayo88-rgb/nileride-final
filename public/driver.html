@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NileRide Driver</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0d;--card:#161616;--card2:#1e1e1e;--green:#00c853;--green2:#00a846;--greenbg:rgba(0,200,83,.1);--border:#2a2a2a;--text:#f0f0f0;--muted:#888;--white:#fff;--red:#ff4d4d;--gold:#ffd600;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;}
+.screen{display:none;min-height:100vh;}
+.screen.show{display:flex;flex-direction:column;}
+#loginScreen{align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(0,200,83,.12),transparent);}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:40px 32px;max-width:360px;width:100%;text-align:center;}
+.l-logo{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;}
+.l-ic{width:40px;height:40px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.l-tx{font-size:1.3rem;font-weight:900;color:var(--white);}
+.l-tx span{color:var(--green);}
+.l-badge{display:inline-block;background:var(--greenbg);color:var(--green);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:100px;margin-bottom:20px;}
+.l-title{font-size:1.1rem;font-weight:800;color:var(--white);margin-bottom:4px;}
+.l-sub{font-size:.8rem;color:var(--muted);margin-bottom:22px;}
+.field{margin-bottom:12px;text-align:left;}
+.field label{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:5px;}
+.inp{width:100%;background:var(--card2);border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;font-family:'Inter',sans-serif;font-size:.88rem;color:var(--text);outline:none;transition:border-color .2s;}
+.inp:focus{border-color:var(--green);}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:12px;border-radius:10px;font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;border:none;transition:all .2s;}
+.btn-green{background:var(--green);color:#000;}
+.btn-green:hover{background:var(--green2);}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);margin-top:8px;}
+.btn-outline:hover{border-color:var(--red);color:var(--red);}
+.btn-sm{width:auto;padding:8px 16px;font-size:.78rem;border-radius:8px;}
+.err{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.25);border-radius:9px;padding:9px 12px;font-size:.8rem;color:var(--red);margin-top:10px;display:none;}
+.err.show{display:block;}
+.hint{font-size:.72rem;color:var(--muted);margin-top:12px;line-height:1.7;}
+.hint a{color:var(--green);text-decoration:none;font-weight:700;}
+
+/* APP */
+#appScreen{background:var(--bg);}
+.drv-nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.nav-brand{display:flex;align-items:center;gap:8px;font-size:1rem;font-weight:900;color:var(--white);}
+.nav-brand-ic{width:30px;height:30px;background:var(--green);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.nav-brand span{color:var(--green);}
+.nav-badge{background:var(--greenbg);color:var(--green);font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:100px;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-drv{font-size:.8rem;color:var(--muted);}
+.nav-drv strong{color:var(--white);}
+
+.drv-content{max-width:800px;margin:0 auto;padding:24px 20px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;}
+.sc.g{border-color:rgba(0,200,83,.25);background:rgba(0,200,83,.05);}
+.sc-num{font-size:1.6rem;font-weight:900;color:var(--white);}
+.sc.g .sc-num{color:var(--green);}
+.sc-lbl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-size:1rem;font-weight:800;color:var(--white);}
+.rides-list{display:flex;flex-direction:column;gap:12px;}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px;}
+.rc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.rc-ref{font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
+.rc-route{font-size:.92rem;font-weight:800;color:var(--white);}
+.rc-fare{font-size:1.1rem;font-weight:900;color:var(--green);text-align:right;}
+.rc-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.rmi{background:var(--card2);border-radius:8px;padding:9px 12px;}
+.rmi-lbl{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px;}
+.rmi-val{font-size:.82rem;font-weight:600;color:var(--text);}
+.rmi-val a{color:var(--green);text-decoration:none;font-weight:700;}
+.rc-actions{display:flex;gap:10px;}
+.btn-done{flex:1;background:var(--green);color:#000;border:none;border-radius:10px;padding:11px;font-family:'Inter',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:background .2s;}
+.btn-done:hover{background:var(--green2);}
+.btn-done:disabled{opacity:.4;cursor:not-allowed;}
+.btn-cncl{background:rgba(255,77,77,.1);color:var(--red);border:1.5px solid rgba(255,77,77,.2);border-radius:10px;padding:11px 18px;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-cncl:hover{background:rgba(255,77,77,.2);}
+.sbadge{display:inline-block;padding:3px 9px;border-radius:100px;font-size:.65rem;font-weight:800;text-transform:uppercase;}
+.st-assigned{background:rgba(59,130,246,.12);color:#60a5fa;}
+.st-completed{background:rgba(0,200,83,.12);color:var(--green);}
+.st-cancelled{background:rgba(255,77,77,.12);color:var(--red);}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-ic{font-size:3rem;margin-bottom:10px;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#000;border-radius:12px;padding:12px 20px;font-size:.85rem;font-weight:700;z-index:999;animation:su .3s ease;}
+@keyframes su{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="screen show">
+  <div class="login-card">
+    <div class="l-logo"><div class="l-ic">🚗</div><span class="l-tx">Nile<span>Ride</span></span></div>
+    <div class="l-badge">Driver Portal</div>
+    <div class="l-title">Driver Login</div>
+    <div class="l-sub">Log in with your registered driver phone and password</div>
+    <div class="field"><label>Phone Number</label><input class="inp" type="tel" id="dp" placeholder="+211 9__ ___ ___" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="field"><label>Password</label><input class="inp" type="password" id="dpw" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-green" onclick="doLogin()">Log In →</button>
+    <div class="err" id="derr"></div>
+    <div class="hint">No driver account? Contact admin:<br><a href="tel:+211920000000">+211 920 000 000</a><br><br><a href="/">← Customer site</a></div>
+  </div>
+</div>
+
+<div id="appScreen" class="screen">
+  <nav class="drv-nav">
+    <div class="nav-brand"><div class="nav-brand-ic">🚗</div>Nile<span>Ride</span><span class="nav-badge">Driver</span></div>
+    <div class="nav-right">
+      <span class="nav-drv">Welcome, <strong id="dName">—</strong></span>
+      <button class="btn btn-outline btn-sm" onclick="dLogout()" style="margin:0;padding:7px 13px;font-size:.75rem;">Log Out</button>
+    </div>
+  </nav>
+
+  <div class="drv-content">
+    <div class="stats-row">
+      <div class="sc g"><div class="sc-num" id="dTotal">0</div><div class="sc-lbl">Total Assigned</div></div>
+      <div class="sc"><div class="sc-num" id="dActive">0</div><div class="sc-lbl">Active Rides</div></div>
+      <div class="sc"><div class="sc-num" id="dDone">0</div><div class="sc-lbl">Completed</div></div>
+    </div>
+    <div class="sec-hdr">
+      <div class="sec-title">My Assigned Rides</div>
+      <button class="btn btn-outline btn-sm" onclick="loadDrv()" style="margin:0;">⟳ Refresh</button>
+    </div>
+    <div class="rides-list" id="dList">
+      <div class="empty"><div class="empty-ic">⏳</div><p>Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let dToken = localStorage.getItem('nrd') || '';
+let dInfo  = JSON.parse(localStorage.getItem('nrdi') || 'null');
+
+window.addEventListener('DOMContentLoaded', () => {
+  const ph = document.getElementById('dp');
+  ph.addEventListener('focus', () => { if (!ph.value) ph.value = '+211 '; });
+  if (dToken && dInfo) showApp();
+});
+
+async function doLogin() {
+  const phone = document.getElementById('dp').value.trim();
+  const pw    = document.getElementById('dpw').value;
+  const err   = document.getElementById('derr');
+  err.classList.remove('show');
+  if (!phone || !pw) { err.textContent = 'Enter phone and password'; err.classList.add('show'); return; }
+  try {
+    const res  = await fetch(`${API}/api/driver/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ phone: phone.replace(/\s+/g,''), password: pw }) });
+    const data = await res.json();
+    if (!res.ok) { err.textContent = data.error; err.classList.add('show'); return; }
+    dToken = data.token; dInfo = data.driver;
+    localStorage.setItem('nrd', dToken);
+    localStorage.setItem('nrdi', JSON.stringify(dInfo));
+    showApp();
+  } catch { err.textContent = 'Cannot connect to server'; err.classList.add('show'); }
+}
+function showApp() {
+  document.getElementById('loginScreen').classList.remove('show');
+  document.getElementById('appScreen').classList.add('show');
+  document.getElementById('dName').textContent = dInfo.name;
+  loadDrv();
+  setInterval(loadDrv, 30000);
+}
+function dLogout() {
+  dToken = ''; dInfo = null;
+  localStorage.removeItem('nrd'); localStorage.removeItem('nrdi');
+  location.reload();
+}
+
+async function loadDrv() {
+  try {
+    const res  = await fetch(`${API}/api/driver/rides`, { headers:{'Authorization':'Bearer '+dToken} });
+    const data = await res.json();
+    if (res.status === 401) { dLogout(); return; }
+    const rides = data.rides || [];
+    document.getElementById('dTotal').textContent  = rides.length;
+    document.getElementById('dActive').textContent = rides.filter(r=>r.status==='assigned').length;
+    document.getElementById('dDone').textContent   = rides.filter(r=>r.status==='completed').length;
+    renderRides(rides);
+  } catch {}
+}
+function renderRides(rides) {
+  const list = document.getElementById('dList');
+  if (!rides.length) { list.innerHTML='<div class="empty"><div class="empty-ic">📭</div><p style="font-weight:700;margin-bottom:4px;">No rides assigned yet</p><p style="font-size:.82rem;">Pull to refresh or wait for assignment</p></div>'; return; }
+  const ic = {'boda-boda':'🏍️', sedan:'🚗', suv:'🚙'};
+  list.innerHTML = rides.map(r=>`
+    <div class="rcard">
+      <div class="rc-top">
+        <div>
+          <div class="rc-ref">${r.ref}</div>
+          <div class="rc-route">${r.pickup} → ${r.destination}</div>
+        </div>
+        <div>
+          <div class="rc-fare">SSP ${(r.estimatedFare||0).toLocaleString()}</div>
+          <span class="sbadge st-${r.status}">${stLbl(r.status)}</span>
+        </div>
+      </div>
+      <div class="rc-meta-grid">
+        <div class="rmi"><div class="rmi-lbl">Customer</div><div class="rmi-val">${r.customerName||'—'}</div></div>
+        <div class="rmi"><div class="rmi-lbl">Phone</div><div class="rmi-val"><a href="tel:${r.customerPhone}">${r.customerPhone||'—'}</a></div></div>
+        <div class="rmi"><div class="rmi-lbl">Date & Time</div><div class="rmi-val">${r.date} · ${r.time}</div></div>
+        <div class="rmi"><div class="rmi-lbl">Payment</div><div class="rmi-val">${r.paymentMethod||'Cash'}</div></div>
+        <div class="rmi"><div class="rmi-lbl">Vehicle</div><div class="rmi-val">${ic[r.vehicleType]||''} ${r.vehicleType}</div></div>
+        ${r.notes?`<div class="rmi"><div class="rmi-lbl">Notes</div><div class="rmi-val">${r.notes}</div></div>`:''}
+      </div>
+      ${r.status!=='completed'&&r.status!=='cancelled'?`
+      <div class="rc-actions">
+        <button class="btn-done" onclick="updateStatus('${r._id}','completed',this)">✅ Mark Completed</button>
+        <button class="btn-cncl" onclick="updateStatus('${r._id}','cancelled',this)">✕ Cancel</button>
+      </div>`:''}
+    </div>`).join('');
+}
+async function updateStatus(id, status, btn) {
+  if (!confirm(`Mark ride as ${status}?`)) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`${API}/api/driver/rides/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json','Authorization':'Bearer '+dToken}, body:JSON.stringify({status}) });
+    if (res.status===401) { dLogout(); return; }
+    if (res.ok) { toast(status==='completed'?'✅ Ride completed!':'Ride cancelled'); loadDrv(); }
+  } catch { btn.disabled=false; }
+}
+function stLbl(s){return{assigned:'🚗 Assigned',completed:'✅ Done',cancelled:'❌ Cancelled',pending:'⏳ Pending'}[s]||s;}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+</script>
+</body>
+</html>
